@@ -71,7 +71,9 @@ pub fn draw(f: &mut Frame<'_>, d: &Demo) {
         &mut state,
     );
 
-    let (_, text) = CONVERSATIONS[d.selected % CONVERSATIONS.len()];
+    let text = CONVERSATIONS
+        .get(d.selected % CONVERSATIONS.len())
+        .map_or("", |c| c.1);
     f.render_widget(Paragraph::new(text).wrap(Wrap { trim: true }), preview);
     f.render_widget(Sparkline::default().data(SNR.iter().copied()), spark);
     f.render_widget(Paragraph::new("A▸next  hold▸open  B◂back"), foot);

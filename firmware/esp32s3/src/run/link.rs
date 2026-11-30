@@ -12,7 +12,10 @@ use crate::ble::Shared;
 
 /// A serial wire to the computer: the M5's UART0 behind its CH340, the ESP32-S3's own USB on
 /// the Heltec.
-#[allow(async_fn_in_trait)]
+#[expect(
+    async_fn_in_trait,
+    reason = "used only inside this firmware, where no Send bound is needed"
+)]
 pub trait Wire {
     fn read_ready(&mut self) -> bool;
     /// Until bytes arrive; they are read into `buf`. Dropping it loses nothing.

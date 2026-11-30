@@ -166,8 +166,10 @@ impl Screen for Home {
     }
 
     fn input(&mut self, input: Input, _ui: &Ui<'_>) -> Nav {
-        if step(&mut self.state, LAUNCHER.len(), input) {
-            let (_, d, _) = LAUNCHER[self.state.selected().unwrap_or(0) % LAUNCHER.len()];
+        if step(&mut self.state, LAUNCHER.len(), input)
+            && let Some(&(_, d, _)) =
+                LAUNCHER.get(self.state.selected().unwrap_or(0) % LAUNCHER.len())
+        {
             return Nav::Push(open(d));
         }
         Nav::Stay

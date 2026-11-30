@@ -718,7 +718,10 @@ impl Device {
     }
 
     /// Stores a received message in the history; returns its sequence number.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received message, as the C++ callback takes them"
+    )]
     fn remember(
         &mut self,
         now: Instant,
@@ -1171,7 +1174,10 @@ impl Device {
 
     /// Request from a contact (`onContactRequest`): only telemetry is served, according to the
     /// permissions (`MyMesh.cpp:639-683`).
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received message, as the C++ callback takes them"
+    )]
     fn on_request(
         &mut self,
         now: Instant,
@@ -1309,7 +1315,10 @@ impl Device {
         self.pump(now, rng, st);
     }
 
-    #[allow(clippy::too_many_lines)]
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm per app command, in the C++ order"
+    )]
     fn handle(
         &mut self,
         now: Instant,

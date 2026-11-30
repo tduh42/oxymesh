@@ -162,6 +162,11 @@ const DIGITS: [u8; 10] = [
 ];
 const DASH: u8 = 0b100_0000;
 
+/// The segments of the last decimal digit of `n`.
+fn segments(n: u8) -> u8 {
+    DIGITS.get(usize::from(n % 10)).copied().unwrap_or(DASH)
+}
+
 fn clock<D: DrawTarget<Color = BinaryColor>>(
     at: PixelRect,
     time: Option<(u8, u8)>,
@@ -181,10 +186,10 @@ fn clock<D: DrawTarget<Color = BinaryColor>>(
     let y0 = at.y + (at.h as i32 - h) / 2;
     let segs = match time {
         Some((hh, mm)) => [
-            DIGITS[usize::from(hh / 10 % 10)],
-            DIGITS[usize::from(hh % 10)],
-            DIGITS[usize::from(mm / 10 % 10)],
-            DIGITS[usize::from(mm % 10)],
+            segments(hh / 10),
+            segments(hh),
+            segments(mm / 10),
+            segments(mm),
         ],
         None => [DASH; 4],
     };
@@ -230,7 +235,7 @@ fn pin_digits<D: DrawTarget<Color = BinaryColor>>(
         if i == 3 {
             x += 2 * gap;
         }
-        digit(d, x, y, w, h, t, DIGITS[usize::from(*v)])?;
+        digit(d, x, y, w, h, t, segments(*v))?;
         x += w + gap;
     }
     Ok(())

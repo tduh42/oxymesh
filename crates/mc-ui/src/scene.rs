@@ -283,7 +283,10 @@ impl Scene {
         });
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "a box is position, size, radius, fill and border, each needed"
+    )]
     pub fn rect(
         &mut self,
         x: i16,

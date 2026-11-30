@@ -86,7 +86,10 @@ pub struct Request<'a> {
 }
 
 /// Sends `data` (a RESPONSE, or a TXT_MSG) to the requester by `route`, `delay_ms` from now.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the reply, its route and its timing, each needed"
+)]
 pub fn send(
     node: &mut Node,
     req: &Request<'_>,

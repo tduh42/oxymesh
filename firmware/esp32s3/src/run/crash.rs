@@ -38,9 +38,10 @@ const AFTER_PANIC: u32 = 1 << 1;
 static mut RECORD: [u32; WORDS] = [0; WORDS];
 
 fn load() -> [u32; WORDS] {
+    let record = &raw const RECORD;
     // SAFETY: plain words, read whole; written only at boot and by the panic handler, which
     // never returns.
-    let mut r = unsafe { (&raw const RECORD).read() };
+    let mut r = unsafe { record.read() };
     if r[W_MAGIC] != MAGIC {
         r = [0; WORDS];
         r[W_MAGIC] = MAGIC;
@@ -49,8 +50,9 @@ fn load() -> [u32; WORDS] {
 }
 
 fn store(r: [u32; WORDS]) {
+    let record = &raw mut RECORD;
     // SAFETY: see `load`.
-    unsafe { (&raw mut RECORD).write(r) }
+    unsafe { record.write(r) }
 }
 
 /// At boot, before anything else: notes why the chip started.

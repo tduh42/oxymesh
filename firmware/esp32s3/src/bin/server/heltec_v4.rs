@@ -65,7 +65,6 @@ fn name_of(role: Role) -> &'static [u8] {
 }
 
 /// The server on this board: a repeater or a room server.
-#[allow(clippy::large_stack_frames, reason = "the server's tables in main")]
 pub async fn run(role: Role) -> ! {
     esp_alloc::heap_allocator!(size: HEAP_SIZE);
     esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: HEAP_RECLAIMED);

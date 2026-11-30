@@ -285,7 +285,9 @@ impl Screen for ContactScreen {
         let Some(c) = self.contact(ui) else {
             return Nav::Pop;
         };
-        let (act, _) = ACTS[self.state.selected().unwrap_or(0) % ACTS.len()];
+        let Some(&(act, _)) = ACTS.get(self.state.selected().unwrap_or(0) % ACTS.len()) else {
+            return Nav::Stay;
+        };
         let key = self.key;
         match act {
             Act::Write => Nav::Push(Box::new(Compose::to(self.peer()))),

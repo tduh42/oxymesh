@@ -420,7 +420,8 @@ impl Screen for Conversation {
         }
         let end = all.len() - self.up;
         let start = end.saturating_sub(h);
-        for (i, (text, align, style)) in all[start..end].iter().enumerate() {
+        for (i, (text, align, style)) in all.get(start..end).unwrap_or_default().iter().enumerate()
+        {
             f.render_widget(
                 Paragraph::new(Line::from(text.as_str()))
                     .alignment(*align)
@@ -471,7 +472,10 @@ fn h_body(h: u16) -> i16 {
 }
 
 /// A rounded chip with its label, filled when selected.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "position, size and the chip's content, each needed"
+)]
 fn chip(sc: &mut Scene, x: i16, y: i16, w: u16, h: u16, font: Font, label: &str, sel: bool) {
     sc.rect(x, y, w, h, (h / 2).min(6) as u8, Some(sel), Some(true));
     let base = y + (h as i16 + font.ascent()) / 2;

@@ -93,6 +93,14 @@ debug-log = ["trouble-host/log"]
 # The one-off measurement binaries (`ui-spike`, `gps-probe`).
 spikes = []
 
+[lints.clippy]
+# Every unsafe block says why it is sound, one unsafe operation each; a suppression is an
+# `#[expect]` that says why.
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
 [patch.crates-io]
 # trouble-host 0.7.0 with `set_passkey` backported from 0.8.0: MeshCore's fixed PIN (ADR-0007).
 trouble-host = { path = "vendor/trouble-host" }

@@ -415,7 +415,9 @@ impl Screen for RangeTest {
             .map(|r| (i64::from(r.2) / 4 + 20).max(0) as u64)
             .collect();
         let room = (w as usize - 2 * pixel::MARGIN as usize) / 2;
-        let shown = &snr[snr.len().saturating_sub(room)..];
+        let shown = snr
+            .get(snr.len().saturating_sub(room)..)
+            .unwrap_or_default();
         let chart_h = (h as i16 - y - 6 - 13).clamp(16, 60) as u16;
         pixel::chart(&mut sc, w, y + 4, chart_h, "SNR of the answers", shown);
         Some(sc)
@@ -1178,9 +1180,16 @@ impl Default for Map {
     }
 }
 
+impl Map {
+    /// The half-width shown, meters.
+    fn span(&self) -> u32 {
+        ZOOMS.get(self.zoom).copied().unwrap_or(10_000)
+    }
+}
+
 impl Screen for Map {
     fn title(&self, _ui: &Ui<'_>) -> String {
-        let z = ZOOMS[self.zoom];
+        let z = self.span();
         format!("Map {}", geo::distance_text(z as f32))
     }
 
@@ -1193,7 +1202,7 @@ impl Screen for Map {
             );
             return;
         };
-        let span = f64::from(ZOOMS[self.zoom]);
+        let span = f64::from(self.span());
         // Local east/north meters around us.
         let cos = f64::from(libm::cosf((me.0 as f32 / 1e6).to_radians()));
         let to_xy = |p: (i32, i32)| -> (f64, f64) {
@@ -1282,7 +1291,7 @@ impl Screen for Map {
         let Some(me) = my_position(ui) else {
             return Vec::new();
         };
-        let span = ZOOMS[self.zoom] as f32;
+        let span = self.span() as f32;
         let cos = libm::cosf((me.0 as f32 / 1e6).to_radians());
         let scale = |p: (i32, i32)| -> Option<(i16, i16)> {
             let n = (p.0 - me.0) as f32 / 1e6 * 111_320.0 / span * 1000.0;

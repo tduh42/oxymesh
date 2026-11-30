@@ -83,7 +83,10 @@ pub const SIM_INFO: Info = Info {
     front_end: FrontEnd::None,
 };
 
-#[allow(missing_debug_implementations)]
+#[expect(
+    missing_debug_implementations,
+    reason = "a whole device and its storage: too big to print"
+)]
 pub struct SimNode {
     pub dev: Device,
     pub st: MemStorage,
@@ -125,7 +128,10 @@ struct OnAir {
 /// A transmitted frame: (instant, sender, bytes).
 pub type Heard = (Instant, usize, Vec<u8>);
 
-#[allow(missing_debug_implementations)]
+#[expect(
+    missing_debug_implementations,
+    reason = "every node of the world: too big to print"
+)]
 pub struct World {
     pub nodes: Vec<SimNode>,
     /// `links[a][b]`: b hears a, with this SNR (×4).

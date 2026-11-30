@@ -40,7 +40,6 @@ fn heap() -> (usize, usize) {
     (s.current_usage, s.max_usage)
 }
 
-#[allow(clippy::large_stack_frames, reason = "spike")]
 #[esp_rtos::main]
 async fn main(_spawner: Spawner) -> ! {
     esp_alloc::heap_allocator!(size: HEAP_SIZE);

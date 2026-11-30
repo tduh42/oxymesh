@@ -58,7 +58,6 @@ impl Node {
 
     /// `SEND_TXT_MSG` (`MyMesh.cpp:1132-1177`). The text is cut at the first 0x00, like the
     /// firmware's C string. Types 1 and 3: device timestamp, no ack.
-    #[allow(clippy::too_many_arguments)]
     pub fn send_text(
         &mut self,
         now: Instant,

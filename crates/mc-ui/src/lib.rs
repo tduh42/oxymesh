@@ -5,6 +5,17 @@
 //! `mousefood`), in a terminal (`mc ui`) and in snapshot tests.
 
 #![no_std]
+// The screens run on the device, where a panic restarts it (ADR-0013): no panicking calls,
+// like the protocol crates.
+#![cfg_attr(
+    not(test),
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic
+    )
+)]
 
 extern crate alloc;
 #[cfg(test)]

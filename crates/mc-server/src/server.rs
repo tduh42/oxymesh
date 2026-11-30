@@ -580,7 +580,10 @@ impl Server {
     }
 
     /// `handleLoginReq`: false if refused (wrong password, replay).
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received request, as the C++ callback takes them"
+    )]
     fn login(
         &mut self,
         node: &mut Node,
