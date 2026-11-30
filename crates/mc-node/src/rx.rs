@@ -532,7 +532,10 @@ impl Node {
 
     /// REQ, RESPONSE, TXT_MSG or PATH for us: try each contact with the matching hash.
     /// True if the frame was decrypted (it will not be forwarded).
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received packet, as the C++ callback takes them"
+    )]
     fn on_addressed(
         &mut self,
         now: Instant,
@@ -591,7 +594,10 @@ impl Node {
         false
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received packet, as the C++ callback takes them"
+    )]
     fn on_peer_data(
         &mut self,
         now: Instant,
@@ -816,7 +822,10 @@ impl Node {
     }
 
     /// Path received (`onContactPathRecv`); false if no reciprocal path must be sent.
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of one received packet, as the C++ callback takes them"
+    )]
     fn on_path(
         &mut self,
         now: Instant,
@@ -1012,10 +1021,7 @@ impl Node {
             if let Some(c) = self.contacts.get_mut(s) {
                 fill(c);
             }
-            self.emit(Event::Advert {
-                key: *key,
-                raw: raw.clone(),
-            });
+            self.emit(Event::Advert { key: *key, raw });
             return;
         }
         let mut fresh = Contact::new(*key);
@@ -1044,10 +1050,7 @@ impl Node {
                 let old = c.pub_key;
                 *c = fresh;
                 self.emit(Event::ContactOverwritten { key: old });
-                self.emit(Event::Advert {
-                    key: *key,
-                    raw: raw.clone(),
-                });
+                self.emit(Event::Advert { key: *key, raw });
                 return;
             }
             self.emit(Event::NewAdvert { contact: fresh });
@@ -1055,9 +1058,6 @@ impl Node {
             return;
         }
         let _ = self.contacts.list.push(fresh);
-        self.emit(Event::Advert {
-            key: *key,
-            raw: raw.clone(),
-        });
+        self.emit(Event::Advert { key: *key, raw });
     }
 }

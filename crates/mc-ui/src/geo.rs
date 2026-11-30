@@ -44,7 +44,9 @@ pub fn distance_text(m: f32) -> String {
 /// Compass point of a bearing: N, NE, E…
 pub fn compass(deg: u16) -> &'static str {
     const P: [&str; 8] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-    P[usize::from((deg + 22) % 360 / 45) % 8]
+    P.get(usize::from((deg % 360 + 22) % 360 / 45))
+        .copied()
+        .unwrap_or("N")
 }
 
 /// `45.123456 N`, `6.5 E` style: degrees with up to 4 decimals and a hemisphere.

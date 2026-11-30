@@ -336,7 +336,6 @@ fn draw_badge(f: &mut Frame, dev: &Device) {
     let _ = Text::new("Off. Press the top button.", Point::new(4, 192), small).draw(f);
 }
 
-#[allow(clippy::large_stack_frames, reason = "packet buffers in main")]
 #[esp_rtos::main]
 async fn main(_spawner: Spawner) -> ! {
     esp_alloc::heap_allocator!(size: HEAP_SIZE);

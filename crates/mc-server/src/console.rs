@@ -150,7 +150,10 @@ pub fn valid_private_key(prv: &[u8; PRV_KEY_LEN]) -> Option<LocalIdentity> {
 impl Server {
     /// One console line (`handleCommand`). `ts` is the sender's timestamp, 0 from the serial
     /// port; `serial` receives what the C++ prints there directly (`get acl`).
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one console line with who sent it and where the replies go, as the C++ handleCommand"
+    )]
     pub fn command(
         &mut self,
         node: &mut Node,
@@ -189,7 +192,10 @@ impl Server {
         }
     }
 
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one console line with who sent it and where the replies go, as the C++ handleCommand"
+    )]
     fn dispatch(
         &mut self,
         node: &mut Node,

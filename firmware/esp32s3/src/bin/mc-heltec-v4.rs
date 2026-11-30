@@ -107,7 +107,6 @@ fn ctx(dev: &Device, ble: Ble, charging: bool) -> Ctx<'_> {
     }
 }
 
-#[allow(clippy::large_stack_frames, reason = "packet buffers in main")]
 #[esp_rtos::main]
 async fn main(_spawner: Spawner) -> ! {
     esp_alloc::heap_allocator!(size: HEAP_SIZE);

@@ -58,7 +58,9 @@ Part of the firmware base (esp-hal setup, SX1262 driver) comes from loranet, an 
 ## 3. Code rules
 
 - Core crates: `#![no_std]`, `#![forbid(unsafe_code)]` (workspace lints), **no allocation, no floats** (`clippy::float_arithmetic` denied, `scripts/ci.sh` searches for `f32`/`f64`).
-- `mc-ui` is the one `no_std` crate that allocates (Ratatui's cell buffers, ADR-0008). On the device: one long-lived `Terminal`, plain `Rect` arithmetic instead of `Layout`, mousefood config built field by field (its `default()` leaks a font atlas).
+- `mc-ui` is the one `no_std` crate that allocates (Ratatui's cell buffers, ADR-0008). On the device: one long-lived `Terminal`, plain `Rect` arithmetic instead of `Layout`, mousefood config built field by field (its `default()` leaks a font atlas). It holds the same no-panic lints as the parsers below: a panic in a screen restarts the device.
+- A lint is silenced with `#[expect(lint, reason = "…")]`, never a bare `#[allow]` (clippy `allow_attributes`): it fails once the lint stops firing. Exception: entry points (`#[esp_rtos::main]`) refuse `#[expect]`.
+- Firmware `unsafe`: one unsafe operation per block, each with a `// SAFETY:` comment (clippy `undocumented_unsafe_blocks`, `multiple_unsafe_ops_per_block`).
 - **Hardened parsers** (they read bytes from strangers over the air or from an app):
   - zero-copy on `&[u8]`, never panic on external input: clippy `deny(unwrap_used, expect_used, indexing_slicing, panic)` outside tests;
   - over the air: `decode → encode` must give back exactly the same bytes, otherwise reject;

@@ -697,7 +697,13 @@ pub fn notifications() -> Menu {
         &[
             Item::with(
                 "Buzzer",
-                |ui| String::from(["off", "quiet", "on"][usize::from(prefs(ui).ui.buzzer.min(2))]),
+                |ui| {
+                    String::from(match prefs(ui).ui.buzzer {
+                        0 => "off",
+                        1 => "quiet",
+                        _ => "on",
+                    })
+                },
                 Action::Build(buzzer_choice),
             ),
             Item::with(
@@ -728,6 +734,13 @@ pub fn notifications() -> Menu {
 
 const WHO: [&str; 3] = ["nobody", "favourites", "everyone"];
 
+/// Who may read, from a permission level (above 2 reads as everyone).
+fn who(level: u8) -> &'static str {
+    WHO.get(usize::from(level.min(2)))
+        .copied()
+        .unwrap_or("everyone")
+}
+
 /// `shift`: 0 battery, 2 location, 4 environment.
 fn telemetry_choice(ui: &Ui<'_>, shift: u8, title: &str) -> Box<dyn Screen> {
     let p = prefs(ui);
@@ -756,17 +769,17 @@ pub fn telemetry() -> Menu {
         &[
             Item::with(
                 "Battery",
-                |ui| String::from(WHO[usize::from(prefs(ui).telemetry_base.min(2))]),
+                |ui| String::from(who(prefs(ui).telemetry_base)),
                 Action::Build(|ui| telemetry_choice(ui, 0, "Battery: who may read")),
             ),
             Item::with(
                 "Location",
-                |ui| String::from(WHO[usize::from(prefs(ui).telemetry_loc.min(2))]),
+                |ui| String::from(who(prefs(ui).telemetry_loc)),
                 Action::Build(|ui| telemetry_choice(ui, 2, "Location: who may read")),
             ),
             Item::with(
                 "Sensors",
-                |ui| String::from(WHO[usize::from(prefs(ui).telemetry_env.min(2))]),
+                |ui| String::from(who(prefs(ui).telemetry_env)),
                 Action::Build(|ui| telemetry_choice(ui, 4, "Sensors: who may read")),
             ),
         ],

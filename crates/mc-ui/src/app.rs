@@ -534,7 +534,11 @@ impl App {
                 let mut u = ctx.dev.node.prefs.ui;
                 let toast = if g == Gesture::Triple(Button::B) {
                     u.buzzer = (u.buzzer.min(2) + 1) % 3;
-                    ["Buzzer: off", "Buzzer: quiet", "Buzzer: on"][usize::from(u.buzzer)]
+                    match u.buzzer {
+                        0 => "Buzzer: off",
+                        1 => "Buzzer: quiet",
+                        _ => "Buzzer: on",
+                    }
                 } else {
                     u.previews = mc_node::Previews::from_u8((u.previews.to_u8() + 1) % 3);
                     match u.previews {

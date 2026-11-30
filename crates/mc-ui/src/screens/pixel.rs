@@ -367,7 +367,10 @@ pub fn tile_columns(w: u16, columns: u16) -> (u16, impl Fn(i16) -> i16) {
 }
 
 /// An icon tile with its label, reversed when selected, with a count badge if `count` > 0.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "position, size and the tile's content, each needed"
+)]
 pub fn tile(
     sc: &mut Scene,
     x: i16,

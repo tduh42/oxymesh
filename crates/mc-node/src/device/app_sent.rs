@@ -26,7 +26,10 @@ pub(super) struct AppSent {
 
 impl Device {
     /// The app sent plain text to a contact (`SEND_TXT_MSG`, type 0).
-    #[allow(clippy::too_many_arguments)]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "the fields of SEND_TXT_MSG, as the C++ takes them"
+    )]
     pub(super) fn app_sent_text(
         &mut self,
         now: Instant,
