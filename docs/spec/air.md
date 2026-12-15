@@ -240,6 +240,7 @@ How oxymesh does it (`mc_node::node::Routing`, `mc_node::region`; `crates/mc-sim
 |---|---|---|
 | Build default frequency / BW / SF / CR | 869.618 MHz / 62.5 kHz / SF8 / CR 4/5 | `platformio.ini:29-31`, `src/helpers/radiolib/CustomSX1262.h:27-31` |
 | France region (app preset, meshcore.fr) | 869.618 / 62.5 / SF8 / **CR 4/8** | `config/regions.toml` |
+| USA region (app preset "USA", api.meshcore.nz) | 910.525 / 62.5 / SF7 / CR 4/5 | `config/regions.toml` |
 | Sync word | RadioLib "private" (0x12, SX126x registers 0x0740-0x0741 = 0x14, 0x24) | `CustomSX1262.h:56` |
 | Preamble | 32 symbols if SF ≤ 8, otherwise 16 | `RadioLibWrappers.h:56`, `CustomSX1262Wrapper.h:20` |
 | CRC | enabled | `CustomSX1262.h:69` |
@@ -248,6 +249,8 @@ How oxymesh does it (`mc_node::node::Routing`, `mc_node::region`; `crates/mc-sim
 | Image calibration | the SX126x table band around the frequency (datasheet §9.2.1); ±4 MHz outside the table | RadioLib `calibrateImage` |
 | SNR | packet SNR × 4, as i8 | `src/Dispatcher.cpp:206` |
 | Noise floor | average of 64 instantaneous RSSI readings while idle, keeping those < floor + 14, floor ≥ −120; recalibrated every 2 s | `RadioLibWrappers.cpp:90-110`, `src/Dispatcher.cpp:15-17, 67-71` |
+
+Region at build time. The C++ takes a fresh install's radio from build flags (`-D LORA_FREQ` and the others, `platformio.ini:29-31`; a repeater copies them into its prefs, `examples/simple_repeater/MyMesh.cpp:899`). Ours: a firmware built with `OXYMESH_REGION={id}` starts a node with no stored settings (a fresh install, or a node whose settings were never changed) on that region's frequency, bandwidth, SF and CR from `config/regions.toml` (`mc_core::regions`), every board and role. Settings already stored, or imported from the C++ (ADR-0006), replace it; an import whose C++ node saved no settings falls back on the region (with no `/prefs.json`, the C++ writes none until a setting changes: `examples/companion_radio/DataStore.cpp:192-205`, `src/helpers/CommonCLI.cpp:30-47`). Such a build saves the settings at the first start whose storage walk finds none (a walk cut short by a read error writes nothing), so a later build without a region keeps the radio. An id that is not in the file, or a preset outside the bounds of `SET_RADIO_PARAMS` (`companion.md`), fails the build. Unset, the build default above applies and nothing is saved at first start, as before.
 
 ## 7. Compatibility with older versions
 

@@ -121,6 +121,7 @@ cargo run --release -p mc-cli -- sniff $REF --channel '#test'   # packets heard,
 cargo run --release -p mc-cli -- airtest --ref $REF --dut $M5   # mc-air against a C++ node, zero-hop
 cargo run --release -p mc-cli -- ui                  # the device interface in a terminal, on a simulated device (--compact; --board heltec-v4)
 scripts/flash.sh m5|heltec-v4|m5-repeater|heltec-v4-repeater|m5-room|heltec-v4-room <port>   # build and flash a board and role
+OXYMESH_REGION=us scripts/flash.sh m5-repeater <port>   # a fresh install starts on that region of config/regions.toml (air.md §6)
 cargo run --release -p mc-cli -- term <port> "get role" neighbors    # a server's text console (rpt-*, room-*, or a C++ server)
 cargo run --release -p mc-cli -- remote <port> <key prefix> <password> status "get radio"   # log in to a server over the air from a companion
 cargo run --release -p mc-cli -- ui --png local/ui-png   # every screen of the tour as panel-exact PNG

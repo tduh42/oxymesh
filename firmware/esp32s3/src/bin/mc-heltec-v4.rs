@@ -34,7 +34,6 @@ use esp_radio::ble::controller::BleConnector;
 use esp_storage::FlashStorage;
 use log::info;
 use mc_node::Device;
-use mc_node::Prefs;
 use mc_node::device::{Action, FrontEnd, Info};
 use mc_ui::input::{Button, Gestures};
 use mc_ui::status::{Oled, Status};
@@ -159,7 +158,7 @@ async fn main(_spawner: Spawner) -> ! {
     // watchdog waits for the main loop (ADR-0013).
     watchdog.stop();
     let id = boot::identity(&mut store, cpp_fs, &hw);
-    let prefs = Prefs::defaults(id.pub_key());
+    let prefs = boot::fresh_prefs(id.pub_key());
     let dev = DEVICE.take();
     dev.node.reset(id, prefs, BOOT_EPOCH, mc_now());
     store.load(dev);

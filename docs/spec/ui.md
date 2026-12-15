@@ -97,7 +97,7 @@ Home (always-on face)
   - Map (braille canvas, self and contacts, zoom).
 - **Settings** (U5): every value goes through the device's settings API, so the app sees it at once (`SELF_INFO`, `DEVICE_INFO`, the scope and auto-add getters).
   - A value is picked on a list where the current one is marked `●`; lists longer than 8 put it first. Toggles flip on a long A with a toast.
-  - Radio: region (presets from `config/regions.toml`), frequency (typed in kHz), bandwidth, spreading factor, coding rate (all four hold-to-confirm: every node you talk to must match), power, path hash size, flood scope (none, or a region's scope).
+  - Radio: region (presets from `config/regions.toml`), frequency (typed in kHz), bandwidth, spreading factor, coding rate (all four hold-to-confirm: every node you talk to must match), power, path hash size, flood scope (none, or the `scope` of a region that has one).
   - Identity: my card, name, share location in adverts, adverts. Bluetooth: on / off (hold-to-confirm, then a restart; off, no phone can connect and on battery the device light-sleeps between events, ADR-0014), status (off, waiting, pairing, connected); the PIN, fixed (six digits) or random (drawn at boot, a new one on demand), shown with its value; paired phones, with a count, forgotten all at once behind a hold-to-confirm.
   - Contacts: add every node heard or only chosen types (chat, repeater, room, sensor), replace the oldest when full, max hops.
   - Display: text size (the grid changes at once), light timeout (30 s, 2 min, 10 min, never), invert, rotate 180° (applied on the panel in U6). Notifications: buzzer off / quiet / on, LED on unread, message previews (§8).

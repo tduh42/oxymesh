@@ -15,7 +15,7 @@ use embedded_storage_async::nor_flash::NorFlash;
 use mc_node::history::HISTORY_RECORD;
 use mc_node::persist::{
     CHANNEL_RECORD, CONTACT_RECORD, PREFS_RECORD, PREFS_RECORD_V1, decode_channel, decode_contact,
-    decode_prefs,
+    decode_prefs, encode_prefs,
 };
 use mc_node::region::{FILE_ENTRY, FILE_HEADER, FILE_MAX, MAX as REGIONS_MAX};
 use mc_node::{Device, Node};
@@ -199,6 +199,8 @@ impl<S: NorFlash> FlashStore<S> {
     /// each key, without walking the partition once per key (each walk took about 0.1-0.25 s;
     /// 130 contacts made a boot of 18 s, measured on the M5 on 2026-11-17).
     pub fn load(&mut self, dev: &mut Device) {
+        let errors = self.errors;
+        let mut prefs_seen = false;
         use mc_node::contacts::{Channel, MAX_CHANNELS, MAX_CONTACTS};
         let mut prefs: Option<([u8; PREFS_RECORD], usize)> = None;
         let mut count = 0usize;
@@ -222,6 +224,7 @@ impl<S: NorFlash> FlashStore<S> {
             };
             match key {
                 KEY_PREFS => {
+                    prefs_seen = true;
                     // Longer than a record: unreadable, as `get` would find it.
                     let mut b = [0u8; PREFS_RECORD];
                     prefs = match b.get_mut(..value.len()) {
@@ -291,6 +294,7 @@ impl<S: NorFlash> FlashStore<S> {
         {
             dev.node.prefs = p;
         }
+        self.keep_build_region(!prefs_seen && self.errors == errors, &dev.node.prefs);
         // Contacts below the stored count with a valid record, in index order; the CRC of what
         // is stored follows each to its place in the list.
         let mut kept = 0;
@@ -305,6 +309,16 @@ impl<S: NorFlash> FlashStore<S> {
             keep
         });
         self.saved_count = kept;
+    }
+
+    /// A build with a region saves the settings when the store holds none: the region's radio
+    /// then stays when a build without a region is flashed later (`docs/spec/air.md` §6).
+    /// `none_stored` only after a whole walk that met no settings record, so an unreadable or
+    /// cut-off walk never overwrites stored settings. Without a region nothing is written.
+    fn keep_build_region(&mut self, none_stored: bool, prefs: &mc_node::Prefs) {
+        if none_stored && crate::run::boot::build_region().is_some() {
+            self.put(KEY_PREFS, &encode_prefs(prefs));
+        }
     }
 
     /// "Bluetooth off" in the stored settings (ADR-0014), read before the controller would
@@ -363,6 +377,8 @@ impl<S: NorFlash> FlashStore<S> {
     /// A server's settings, clients and regions, in one pass over the storage (as
     /// [`FlashStore::load`]): the last version of each key wins, as `get` would return it.
     pub fn load_server(&mut self, node: &mut Node, r: &mut Server) {
+        let errors = self.errors;
+        let mut prefs_seen = false;
         const CLIENTS_MAX: usize = 32;
         let mut prefs: Option<([u8; PREFS_RECORD], usize)> = None;
         let mut settings: Option<[u8; SETTINGS_RECORD]> = None;
@@ -389,6 +405,7 @@ impl<S: NorFlash> FlashStore<S> {
             };
             match key {
                 KEY_PREFS => {
+                    prefs_seen = true;
                     // Longer than a record: unreadable, as `get` would find it.
                     let mut b = [0u8; PREFS_RECORD];
                     prefs = match b.get_mut(..value.len()) {
@@ -437,6 +454,7 @@ impl<S: NorFlash> FlashStore<S> {
         {
             node.prefs = p;
         }
+        self.keep_build_region(!prefs_seen && self.errors == errors, &node.prefs);
         // Clients below the stored count with a whole record, in order.
         let kept = (0..client_count.min(CLIENTS_MAX))
             .filter(|&i| client_ok[i])

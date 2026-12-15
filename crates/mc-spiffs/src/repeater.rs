@@ -159,17 +159,19 @@ pub fn summary<F: Flash>(fs: &mut Spiffs<F>) -> Result<Summary, ImportError> {
     })
 }
 
-/// Writes the C++ repeater into `st`: identity, the node's and the repeater's settings, the
-/// access list and the regions. From a C++ companion, only its identity and node settings.
-/// Everything is read before anything is written. The runner restarts afterwards to load
-/// them.
+/// Writes the C++ repeater into `st`: identity, the node's and the repeater's settings (`radio`
+/// when the C++ saved no settings), the access list and the regions. From a C++ companion,
+/// only its identity and node settings. Everything is read before anything is written. The
+/// runner restarts afterwards to load them.
 pub fn import<F: Flash>(
     fs: &mut Spiffs<F>,
     role: Role,
+    radio: RadioParams,
     st: &mut impl ServerStore,
 ) -> Result<Summary, ImportError> {
     let id = identity(fs)?;
     let mut base = Prefs::defaults(id.pub_key());
+    base.radio = radio;
     default_node_prefs(&mut base, role);
     let node = prefs(fs, &base);
     // From a companion only the identity and the node's settings: its `repeat.disable` (on by

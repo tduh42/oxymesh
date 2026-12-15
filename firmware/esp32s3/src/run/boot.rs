@@ -10,6 +10,7 @@ use esp_storage::FlashStorage;
 use log::info;
 use mc_air::crypto::LocalIdentity;
 use mc_node::Prefs;
+use mc_node::dispatch::RadioParams;
 use mc_spiffs::{Spiffs, cpp};
 
 use crate::flashstore::FlashStore;
@@ -67,7 +68,12 @@ pub fn identity<'a, 'd: 'a>(
         Err(_) => panic!("mcdata unreadable: the identity is left alone"),
         Ok(None) => {
             let imported = cpp().and_then(|mut fs| {
-                match cpp::import(&mut fs, mc_node::node::UiPrefs::DEFAULT, store) {
+                match cpp::import(
+                    &mut fs,
+                    mc_node::node::UiPrefs::DEFAULT,
+                    fresh_radio(),
+                    store,
+                ) {
                     Ok(s) => {
                         info!(
                             "import: C++ node, {} contacts, {} channels",
@@ -97,6 +103,38 @@ pub fn identity<'a, 'd: 'a>(
             mc_node::Storage::save_identity(store, id.private_key(), id.pub_key());
             id
         }
+    }
+}
+
+/// The preset of the build's region (`OXYMESH_REGION`, checked by `build.rs`;
+/// `docs/spec/air.md` §6), if it has one.
+pub fn build_region() -> Option<mc_core::regions::Preset> {
+    option_env!("OXYMESH_REGION")
+        .and_then(|id| mc_core::regions::preset(mc_core::regions::REGIONS, id))
+}
+
+/// The radio a fresh install starts on: the build's region, or the build default. An import
+/// from the C++ firmware falls back on it when the C++ saved no settings.
+pub fn fresh_radio() -> RadioParams {
+    let radio = Prefs::ZERO.radio;
+    match build_region() {
+        Some(p) => RadioParams {
+            freq_khz: p.freq_khz,
+            bw_hz: p.bw_hz,
+            sf: p.sf,
+            cr: p.cr,
+            ..radio
+        },
+        None => radio,
+    }
+}
+
+/// The settings a fresh install starts from: `Prefs::defaults` on [`fresh_radio`]. Settings
+/// stored or imported, loaded after this, replace them.
+pub fn fresh_prefs(pub_key: &[u8; 32]) -> Prefs {
+    Prefs {
+        radio: fresh_radio(),
+        ..Prefs::defaults(pub_key)
     }
 }
 

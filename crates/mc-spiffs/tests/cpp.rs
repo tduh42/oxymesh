@@ -2,7 +2,7 @@
 //! `testdata/spiffs/gen.py`: made-up data, an independent writer).
 
 use mc_air::crypto::ChannelSecret;
-use mc_node::node::UiPrefs;
+use mc_node::node::{Prefs, UiPrefs};
 use mc_node::persist::{decode_channel, decode_contact, decode_prefs};
 use mc_sim::MemStorage;
 use mc_spiffs::cpp::{self, ImportError};
@@ -122,7 +122,7 @@ fn summary_then_import() {
         muted: 5,
         ..UiPrefs::DEFAULT
     };
-    let r = cpp::import(&mut fs, ui, &mut st).unwrap();
+    let r = cpp::import(&mut fs, ui, Prefs::ZERO.radio, &mut st).unwrap();
     assert_eq!((r.contacts, r.channels, r.adverts), (200, 2, 1));
     let (prv, pub_key) = st.identity.unwrap();
     assert_eq!(pub_key, hex(NODE));
@@ -176,8 +176,33 @@ fn what_is_refused() {
     let mut fs = Spiffs::new(&img[..], img.len() as u32).unwrap();
     let mut st = MemStorage::default();
     assert_eq!(
-        cpp::import(&mut fs, UiPrefs::DEFAULT, &mut st).err(),
+        cpp::import(&mut fs, UiPrefs::DEFAULT, Prefs::ZERO.radio, &mut st).err(),
         Some(ImportError::BadIdentity)
     );
     assert!(st.identity.is_none() && st.prefs.is_none());
+}
+
+/// The radio the runner passes (a build's region, `docs/spec/air.md` §6) is kept when the C++
+/// node saved no settings, and the C++ radio wins when it did.
+#[test]
+fn import_falls_back_on_the_given_radio_only_without_cpp_settings() {
+    const NO_PREFS: &[u8] = include_bytes!("../../../testdata/spiffs/cpp-no-prefs.bin");
+    let us = mc_node::dispatch::RadioParams {
+        freq_khz: 910_525,
+        bw_hz: 62_500,
+        sf: 7,
+        cr: 5,
+        ..Prefs::ZERO.radio
+    };
+    let stored_radio = |img: &[u8]| {
+        let mut fs = Spiffs::new(img, img.len() as u32).unwrap();
+        let mut st = MemStorage::default();
+        cpp::import(&mut fs, UiPrefs::DEFAULT, us, &mut st).unwrap();
+        let (_, pub_key) = st.identity.unwrap();
+        decode_prefs(st.prefs.as_ref().unwrap(), &Prefs::defaults(&pub_key))
+            .unwrap()
+            .radio
+    };
+    assert_eq!(stored_radio(NO_PREFS), us);
+    assert_eq!(stored_radio(IMAGE).freq_khz, 869_432);
 }

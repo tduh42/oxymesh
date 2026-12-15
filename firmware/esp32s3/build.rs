@@ -1,5 +1,6 @@
 fn main() {
     build_time();
+    region();
     linker_be_nice();
     check_xtensa_linker_available();
     // make sure linkall.x is the last linker script (otherwise might cause problems with flip-link)
@@ -161,6 +162,19 @@ fn build_time() {
     let epoch = from_env.or_else(from_git).unwrap_or(FALLBACK);
     println!("cargo:rustc-env=OXYMESH_BUILD_EPOCH={epoch}");
     println!("cargo:rustc-env=OXYMESH_BUILD_DATE={}", date(epoch));
+}
+
+/// `OXYMESH_REGION`: the region of `config/regions.toml` whose radio a fresh install starts on
+/// (`run::boot::fresh_prefs`, `docs/spec/air.md` §6). A region that is not in the file stops
+/// the build, so a typo never gives an image on the build default.
+fn region() {
+    println!("cargo:rerun-if-env-changed=OXYMESH_REGION");
+    println!("cargo:rerun-if-changed=../../config/regions.toml");
+    if let Ok(id) = std::env::var("OXYMESH_REGION")
+        && mc_core::regions::preset(mc_core::regions::REGIONS, &id).is_none()
+    {
+        panic!("OXYMESH_REGION={id}: config/regions.toml has no complete region [{id}]");
+    }
 }
 
 /// `DD-Mon-YYYY` in UTC (days to civil date, Howard Hinnant's algorithm).

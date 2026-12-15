@@ -460,7 +460,7 @@ async fn main(_spawner: Spawner) -> ! {
     // watchdog waits for the main loop (ADR-0013).
     watchdog.stop();
     let id = boot::identity(&mut store, cpp_fs, &hw);
-    let prefs = Prefs::defaults(id.pub_key());
+    let prefs = boot::fresh_prefs(id.pub_key());
     let dev = DEVICE.take();
     dev.node.reset(id, prefs, BOOT_EPOCH, mc_now());
     store.load(dev);
@@ -885,7 +885,12 @@ async fn main(_spawner: Spawner) -> ! {
                     Outcome::CppImport => {
                         if let Some(mut fs) = cpp_fs() {
                             watchdog.feed();
-                            let r = cpp::import(&mut fs, dev.node.prefs.ui, &mut store);
+                            let r = cpp::import(
+                                &mut fs,
+                                dev.node.prefs.ui,
+                                boot::fresh_radio(),
+                                &mut store,
+                            );
                             info!("import: {r:?}");
                             if r.is_ok() {
                                 Timer::after(Duration::from_millis(500)).await;

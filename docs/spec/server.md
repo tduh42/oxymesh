@@ -362,7 +362,7 @@ A SPIFFS holding `/s_contacts` or `/regions2` is a server's (`is_server`). The i
 
   On the M5 it runs on UART0 (CH340, 115,200 baud), on the Heltec on the chip's own USB. `mc term <port> "line" …` sends lines and prints what comes back.
 - **Storage:** `mcdata`, the keys of `flashstore.rs` (§5.1). The identity and node settings use the same keys as the companion, so a board that ran the oxymesh companion keeps its identity and radio settings. The companion's contacts stay, unused.
-- **First boot** (no stored identity): the C++ SPIFFS is imported (§5.2), or a new identity is made.
+- **First boot** (no stored identity): the C++ SPIFFS is imported (§5.2), or a new identity is made. Without an import, the radio is the build default, or the build's region (`OXYMESH_REGION`, `air.md` §6).
 - **No Bluetooth**, like the C++ repeater.
 
 | | ThinkNode M5 | Heltec V4 |

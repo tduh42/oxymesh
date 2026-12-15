@@ -294,13 +294,13 @@ fn scope_choice(ui: &Ui<'_>) -> Box<dyn Screen> {
     let mut options = alloc::vec![(String::from("None (everywhere)"), Intent::SetScope(None))];
     let mut current = cur.is_empty().then_some(0);
     for g in regions::presets() {
-        if options.iter().any(|(l, _)| *l == g.id) {
+        if g.scope.is_empty() || options.iter().any(|(l, _)| *l == g.scope) {
             continue;
         }
-        if g.id == cur {
+        if g.scope == cur {
             current = Some(options.len());
         }
-        options.push((g.id.clone(), Intent::SetScope(Some(g.id.clone()))));
+        options.push((g.scope.clone(), Intent::SetScope(Some(g.scope))));
     }
     if current.is_none() && !cur.is_empty() {
         current = Some(options.len());

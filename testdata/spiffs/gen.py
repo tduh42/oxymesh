@@ -3,9 +3,11 @@
 - cpp.bin, a companion: made-up identity, settings, contacts, channels and one stored advert,
   plus a deleted older settings file that must be skipped;
 - cpp-repeater.bin, a repeater: made-up identity, settings (`/prefs.json` with the server
-  sections), access list (`/s_contacts`) and regions (`/regions2`).
+  sections), access list (`/s_contacts`) and regions (`/regions2`);
+- cpp-no-prefs.bin, a node that never saved settings (the C++ writes `/prefs.json` only when one
+  changes): a made-up identity alone.
 
-    python3 -I testdata/spiffs/gen.py > /dev/null    # writes both
+    python3 -I testdata/spiffs/gen.py > /dev/null    # writes all three
 
 A writer of our own, in pure Python with no dependencies, independent of the Rust reader: the
 SPIFFS layout from `spiffs_nucleus.h` (P. Andersson, MIT) with ESP-IDF's settings (256-byte
@@ -186,6 +188,15 @@ def repeater():
     print(f"admin {admin.hex()}")
 
 
+def no_prefs():
+    pub, prv = identity("oxymesh spiffs test node without settings")
+    img = Image()
+    img.file("/identity/_main.id", pub + prv)
+    with open(os.path.join(HERE, "cpp-no-prefs.bin"), "wb") as f:
+        f.write(img.binary())
+    print(f"no-prefs {pub.hex()}")
+
+
 def main():
     pub, prv = identity("oxymesh spiffs test node")
     img = Image()
@@ -205,6 +216,7 @@ def main():
     print(f"node {pub.hex()}")
     print(f"alice {recs[0][0].hex()}")
     repeater()
+    no_prefs()
 
 
 if __name__ == "__main__":

@@ -35,10 +35,13 @@ impl Device {
         repeat: bool,
         st: &mut impl Storage,
     ) -> SetResult {
-        let ok = (150_000..=2_500_000).contains(&freq_khz)
-            && (7_000..=500_000).contains(&bw_hz)
-            && (5..=12).contains(&sf)
-            && (5..=8).contains(&cr);
+        let ok = mc_core::regions::Preset {
+            freq_khz,
+            bw_hz,
+            sf,
+            cr,
+        }
+        .is_valid();
         if !ok || (repeat && !REPEAT_FREQS.contains(&freq_khz)) {
             return Err(err::ILLEGAL_ARG);
         }

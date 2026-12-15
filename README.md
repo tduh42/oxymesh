@@ -164,6 +164,7 @@ You are responsible for using the radio legally where you are.
 - Within those sub-bands, the firmware keeps each one's duty cycle on top of MeshCore's own airtime budget. It also lowers the transmit power when the board's radiated power, amplifier included, would exceed the limit.
 - Outside them, only MeshCore's budget applies.
 - Region presets are in [`config/regions.toml`](config/regions.toml).
+- A build starts a fresh install on the EU default (869.618 MHz). To start on a region's preset instead, build with its id: `OXYMESH_REGION=us scripts/flash.sh m5-repeater <port>`. A node with saved settings keeps them (a node whose settings were never changed has none, and takes the region); change them on the screen, from the app, or with the console's `set radio 910.525,62.5,7,5` and a reboot.
 
 ## Contributing
 

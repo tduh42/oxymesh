@@ -87,6 +87,10 @@ embedded-storage = "0.3"
 embedded-storage-async = "0.4"
 embassy-futures = "0.1"
 
+[build-dependencies]
+# `config/regions.toml`, for the check of `OXYMESH_REGION`.
+mc-core = { path = "../../crates/mc-core" }
+
 [features]
 # Log on UART0: interferes with the companion protocol, for debugging only.
 debug-log = ["trouble-host/log"]

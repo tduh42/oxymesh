@@ -413,3 +413,42 @@ fn snapshots() {
         insta::assert_snapshot!(format!("timezone_{size}"), r.draw());
     }
 }
+
+/// The USA preset of `config/regions.toml` is offered as a region and sets all four radio
+/// values after the hold.
+#[test]
+fn usa_region_sets_the_us_preset() {
+    let mut r = Rig::new(LARGE);
+    r.settings(0); // Radio
+    r.press(&[Long(A)]); // Region
+    assert!(r.draw().contains("USA"), "{}", r.draw());
+    r.press(&[Click(A), Long(A)]); // France, then USA
+    assert!(r.app.popup().is_some(), "{}", r.draw());
+    r.press(&[Held(A, 1000), Held(A, CONFIRM_MS)]);
+    let radio = r.w.nodes[ME].dev.node.prefs.radio;
+    assert_eq!(
+        (radio.freq_khz, radio.bw_hz, radio.sf, radio.cr),
+        (910_525, 62_500, 7, 5)
+    );
+}
+
+/// Only a region with a `scope` key is offered as a flood scope: France's "fr", not "us".
+#[test]
+fn flood_scopes_come_from_the_scope_key() {
+    let mut r = Rig::new(LARGE);
+    r.settings(0); // Radio
+    r.press(&[Click(A); 7]); // Flood scope
+    r.press(&[Long(A)]);
+    let screen = r.draw();
+    let options: Vec<_> = screen
+        .lines()
+        .skip(1) // the title
+        .map(|l| l.trim_matches(|c| matches!(c, '|' | ' ' | '▸' | '●')))
+        .filter(|l| !l.is_empty())
+        .collect();
+    assert_eq!(
+        options,
+        ["None (everywhere)", "fr", "A▸next hold▸open   B◂back"],
+        "{screen}"
+    );
+}

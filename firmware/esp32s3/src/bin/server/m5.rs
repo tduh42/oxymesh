@@ -33,8 +33,8 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_hal::uart::{Config as UartConfig, Uart};
 use esp_storage::FlashStorage;
 use log::info;
+use mc_node::Node;
 use mc_node::clock::Source;
-use mc_node::{Node, Prefs};
 use mc_server::neighbours::Neighbours;
 use mc_server::server::{Action, Gps as GpsState, default_node_prefs};
 use mc_server::{Role, Server};
@@ -184,7 +184,7 @@ pub async fn run(role: Role) -> ! {
     // watchdog waits for the main loop (ADR-0013).
     watchdog.stop();
     let id = server::identity(role, &mut store, cpp_fs, &hw);
-    let mut prefs = Prefs::defaults(id.pub_key());
+    let mut prefs = boot::fresh_prefs(id.pub_key());
     default_node_prefs(&mut prefs, role);
     prefs.name = [0; 32];
     let name = name_of(role);

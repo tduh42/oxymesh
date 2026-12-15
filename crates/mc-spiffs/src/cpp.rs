@@ -252,15 +252,17 @@ pub fn summary<F: Flash>(fs: &mut Spiffs<F>) -> Result<Summary, ImportError> {
 }
 
 /// Writes the C++ node into `st`: identity, settings (the screen's own kept from `ui`, except
-/// what the C++ also has), contacts, the 40 channel slots, stored adverts. The runner reboots
-/// afterwards to load them.
+/// what the C++ also has; `radio` when the C++ saved no settings), contacts, the 40 channel
+/// slots, stored adverts. The runner reboots afterwards to load them.
 pub fn import<F: Flash>(
     fs: &mut Spiffs<F>,
     ui: UiPrefs,
+    radio: RadioParams,
     st: &mut impl Storage,
 ) -> Result<Summary, ImportError> {
     let id = identity(fs)?;
     let mut base = Prefs::defaults(id.pub_key());
+    base.radio = radio;
     base.ui = UiPrefs {
         setup_done: true,
         ..ui

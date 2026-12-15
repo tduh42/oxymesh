@@ -167,17 +167,19 @@ pub fn identity<'a, 'd: 'a>(
         Ok(Some(prv)) => LocalIdentity::from_private(&prv),
         Err(_) => panic!("mcdata unreadable: the identity is left alone"),
         Ok(None) => {
-            let imported = cpp().and_then(|mut fs| match repeater::import(&mut fs, role, store) {
-                Ok(s) => {
-                    info!(
-                        "import: C++ node, {} clients, {} regions",
-                        s.clients, s.regions
-                    );
-                    store.identity().ok().flatten()
-                }
-                Err(e) => {
-                    info!("import: nothing from the C++ firmware ({e:?})");
-                    None
+            let imported = cpp().and_then(|mut fs| {
+                match repeater::import(&mut fs, role, super::boot::fresh_radio(), store) {
+                    Ok(s) => {
+                        info!(
+                            "import: C++ node, {} clients, {} regions",
+                            s.clients, s.regions
+                        );
+                        store.identity().ok().flatten()
+                    }
+                    Err(e) => {
+                        info!("import: nothing from the C++ firmware ({e:?})");
+                        None
+                    }
                 }
             });
             if let Some(prv) = imported {

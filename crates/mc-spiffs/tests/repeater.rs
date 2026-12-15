@@ -63,7 +63,8 @@ fn a_repeater_is_told_from_a_companion() {
 fn imports_everything() {
     let mut fs = Spiffs::new(IMAGE, IMAGE.len() as u32).unwrap();
     let mut st = Mem::default();
-    let s = repeater::import(&mut fs, mc_server::Role::Repeater, &mut st).unwrap();
+    let radio = mc_node::Prefs::ZERO.radio;
+    let s = repeater::import(&mut fs, mc_server::Role::Repeater, radio, &mut st).unwrap();
     assert_eq!(s.key, hex(NODE));
     assert_eq!(&s.name[..12], b"C++ Repeater");
     assert_eq!((s.clients, s.regions), (2, 2));
@@ -131,7 +132,8 @@ fn the_summary_reads_the_same() {
 fn from_a_companion_only_identity_and_node_settings() {
     let mut fs = Spiffs::new(COMPANION, COMPANION.len() as u32).unwrap();
     let mut st = Mem::default();
-    let s = repeater::import(&mut fs, mc_server::Role::Repeater, &mut st).unwrap();
+    let radio = mc_node::Prefs::ZERO.radio;
+    let s = repeater::import(&mut fs, mc_server::Role::Repeater, radio, &mut st).unwrap();
     assert_eq!((s.clients, s.regions), (0, 0));
     assert!(st.identity.is_some());
     let mut sp = ServerPrefs::default();
@@ -142,4 +144,28 @@ fn from_a_companion_only_identity_and_node_settings() {
         "the companion's repeat.disable is not taken"
     );
     assert_eq!(sp, ServerPrefs::default());
+}
+
+/// As for the companion import: the given radio only when the C++ node saved no settings.
+#[test]
+fn import_falls_back_on_the_given_radio_only_without_cpp_settings() {
+    const NO_PREFS: &[u8] = include_bytes!("../../../testdata/spiffs/cpp-no-prefs.bin");
+    let us = mc_node::dispatch::RadioParams {
+        freq_khz: 910_525,
+        bw_hz: 62_500,
+        sf: 7,
+        cr: 5,
+        ..mc_node::Prefs::ZERO.radio
+    };
+    let stored_radio = |img: &[u8]| {
+        let mut fs = Spiffs::new(img, img.len() as u32).unwrap();
+        let mut st = Mem::default();
+        repeater::import(&mut fs, mc_server::Role::Repeater, us, &mut st).unwrap();
+        let (_, pub_key) = st.identity.unwrap();
+        decode_prefs(&st.prefs.unwrap(), &mc_node::Prefs::defaults(&pub_key))
+            .unwrap()
+            .radio
+    };
+    assert_eq!(stored_radio(NO_PREFS), us);
+    assert_eq!(stored_radio(IMAGE).freq_khz, 869_618);
 }

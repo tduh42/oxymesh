@@ -279,7 +279,7 @@ Over the air (`BaseChatMesh.cpp:263-292`, M:538-548): a TXT_MSG of type CLI_COMM
 
 ## 7. Default settings (M5 BLE build)
 
-Name = first 4 bytes of the key as 8 uppercase hex digits; 869.618 MHz / 62.5 kHz / SF8 / CR 5; 22 dBm; airtime_factor 1.0; tx_delay 0.5; direct 0.2; rx_delay 0; multi_acks 0; manual_add 0; telemetry 0/0/0; advert_loc_policy 0; ble_pin 0; repeat disabled; path_hash_mode 0; autoadd 0/0; boosted RX gain; GPS disabled; no default scope; no advert at boot (M:916-1007).
+Name = first 4 bytes of the key as 8 uppercase hex digits; 869.618 MHz / 62.5 kHz / SF8 / CR 5; 22 dBm; airtime_factor 1.0; tx_delay 0.5; direct 0.2; rx_delay 0; multi_acks 0; manual_add 0; telemetry 0/0/0; advert_loc_policy 0; ble_pin 0; repeat disabled; path_hash_mode 0; autoadd 0/0; boosted RX gain; GPS disabled; no default scope; no advert at boot (M:916-1007). A build with `OXYMESH_REGION` starts on that region's radio instead (`air.md` §6).
 
 ## 8. Persistence
 
