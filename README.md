@@ -4,7 +4,8 @@
 
 **MeshCore-compatible** firmware written in Rust, for the Elecrow **ThinkNode M5**
 (ESP32-S3, SX1262, 200×200 e-paper screen) and the **Heltec WiFi LoRa 32 V4** (ESP32-S3,
-SX1262 with an amplifier, 128×64 OLED).
+SX1262 with an amplifier, 128×64 OLED). The repeater and room server are also built for the Elecrow
+**ThinkNode M2** (ESP32-S3, SX1262), without its screen for now.
 
 - **Over the air**: interoperates with original MeshCore companions, repeaters and room servers (v1.18).
 - **With the app**: the official MeshCore app, meshcore.js and other companion-protocol clients
@@ -16,6 +17,7 @@ SX1262 with an amplifier, 128×64 OLED).
 - It runs on a ThinkNode M5 (board v1.0) and has been checked against MeshCore C++ v1.18, over the air and with the app ([`docs/measurements.md`](docs/measurements.md)).
 - The 24-hour endurance run on a live network is still to do.
 - The Heltec V4 (V4.3) runs too: import from the C++, amplifier, screen and button checked on the board (last run on 2026-11-10; its builds since then are compiled and linted, not run).
+- The ThinkNode M2 repeater ran on a board on 2026-12-14, in a build with a local test radio preset: import from the C++, receive, and an advert heard by another radio ([`docs/spec/m2.md`](docs/spec/m2.md) §5). Its button, LED, `poweroff` and room server have not run on a board.
 - The repeater and room server are new. A first round on the M5 against a C++ companion passed (logins, status, telemetry, posts pushed and acknowledged). Nothing long-running yet.
 
 ## Getting started
@@ -41,7 +43,7 @@ On Linux, `mc` needs the D-Bus headers for its Bluetooth client (`libdbus-1-dev`
    - [rustup](https://rustup.rs). The host crates pin their own Rust version in `rust-toolchain.toml`.
    - The Xtensa toolchain: `cargo install espup --locked && espup install --targets esp32s3`.
    - The flasher: `cargo install espflash --locked`.
-2. **Plug the board in over USB-C.** The M5 shows up as a CH340 serial port, the Heltec as the ESP32-S3's own USB port.
+2. **Plug the board in over USB-C.** The M5 and the M2 show up as a CH340 serial port, the Heltec as the ESP32-S3's own USB port.
 3. **Build and flash** with the board's partition table ([`partitions.csv`](firmware/esp32s3/partitions.csv) for the M5, [`partitions-heltec-v4.csv`](firmware/esp32s3/partitions-heltec-v4.csv) for the Heltec, ADR-0006):
 
    ```sh
@@ -49,7 +51,7 @@ On Linux, `mc` needs the D-Bus headers for its Bluetooth client (`libdbus-1-dev`
    scripts/flash.sh heltec-v4 /dev/cu.usbmodem…
    ```
 
-   For a repeater or a room server: `m5-repeater`, `heltec-v4-repeater`, `m5-room`, `heltec-v4-room`. A server has no Bluetooth, like the C++ one: its console is on USB (`mc term <port> "get role"`), and admins reach it over the air (`mc remote <port> <key> <password> status`, or the MeshCore app through a companion).
+   For a repeater or a room server: `m5-repeater`, `heltec-v4-repeater`, `m2-repeater`, `m5-room`, `heltec-v4-room`, `m2-room` (the M2 takes the M5's `partitions.csv`). A server has no Bluetooth, like the C++ one: its console is on USB (`mc term <port> "get role"`), and admins reach it over the air (`mc remote <port> <key> <password> status`, or the MeshCore app through a companion).
 
 **Moving from the C++ firmware.**
 - A fresh board imports the C++ identity, settings, contacts and channels at first boot.
@@ -131,7 +133,8 @@ The reference is the original MeshCore v1.18 companion firmware on the same M5.
 ### Not there yet
 
 - **Servers have only been tried briefly.** No long run yet, and no other C++ repeater relaying through an oxymesh one.
-- **Two boards: the ThinkNode M5 and the Heltec V4.** The C++ supports dozens.
+- **Three boards: the ThinkNode M5, the Heltec V4, and the ThinkNode M2 for the servers only.** The C++ supports dozens.
+  - On the M2, the screen, battery, buzzer and light sleep are not driven yet ([`docs/spec/m2.md`](docs/spec/m2.md) §3).
   - On the M5 board v2.0 (AG3352 GPS), oxymesh drives the GPS from its documented wiring (the C++ does not), but it has never run on such a board.
   - The Heltec's optional GPS header is not driven.
 

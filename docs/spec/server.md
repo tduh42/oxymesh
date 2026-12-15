@@ -27,7 +27,7 @@ The repeater (`examples/simple_repeater/MyMesh.cpp`, "rpt" below) and the room s
 | `TXT_ACK_DELAY` | 200 ms |
 | `CLI_REPLY_DELAY_MILLIS` | 600 ms |
 | `LAZY_CONTACTS_WRITE_DELAY` (access list save) | 5 s |
-| `MAX_NEIGHBOURS` | per board build: 8 on the M5, 50 on the Heltec V4 (`Neighbours::with_limit`) |
+| `MAX_NEIGHBOURS` | per board build: 8 on the M5 and the M2, 50 on the Heltec V4 (`Neighbours::with_limit`) |
 | Discovery answers | at most 4 per 120 s |
 | Anonymous requests (regions, owner, clock) | at most 4 per 180 s |
 | Roles (`permissions & 3`) | 0 guest, 1 read only, 2 read write, 3 admin |
@@ -140,7 +140,7 @@ A bulletin board: logged-in clients post plain text, and every post goes to ever
 | Advert type | room (3) |
 | Forwarding | off (`disable_fwd`); `set repeat on` answers `ERR - repeat now deprecated` |
 | `direct_tx_delay_factor` | 0.2 |
-| Room password (`guest_password`) | `hello` in the M5 and Heltec builds (`ROOM_PASSWORD`) |
+| Room password (`guest_password`) | `hello` in the M5, Heltec and M2 builds (`ROOM_PASSWORD`) |
 | Anonymous requests other than the login, neighbours, discovery, `REQ` 0x06 and 0x07 | none |
 | Posts (`MAX_UNSYNCED_POSTS`) | 32 in a ring, 150 characters each, in memory only |
 
@@ -304,7 +304,7 @@ Hex output is uppercase, as `Utils::toHex` writes it.
 
 Like the C++ repeater on ESP32 (`examples/simple_repeater/main.cpp` `loop`, `ESP32Board::sleep`, `CommonCLI.cpp` `powersaving`):
 
-- Off by default. `powersaving on` answers `on - After 2 minutes` and is saved (flags bit 1).
+- Off by default. `powersaving on` answers `on - After 2 minutes` and is saved (flags bit 1). The M2 does not light-sleep yet and answers `Board not supported` (`m2.md` §3).
 - With it on, the board light-sleeps from 2 minutes after boot (`POWERSAVING_FIRSTSLEEP_SECS`), when nothing waits to be sent (`hasPendingWork`: the outbound queue, including frames delayed on purpose) and nothing is being transmitted.
 - A sleep lasts at most 30 s (`board.sleep(30)`), less if the server has a job sooner (adverts, saves), the battery reading (10 s) or, on the M5, the page (30 s). DIO1 high, a packet received, ends it; a packet already waiting skips it.
 - oxymesh adds two things:
@@ -346,7 +346,7 @@ A SPIFFS holding `/s_contacts` or `/regions2` is a server's (`is_server`). The i
 
 ## 6. Firmware (`rpt-*`, `room-*`)
 
-`firmware/esp32s3/src/bin/server/{m5,heltec_v4}.rs`, one per board, take the role: `rpt-*` binaries run a repeater, `room-*` binaries a room server. They sit on the shared runner (ADR-0009). The radio loop takes a `run::radio::Mesh`: a companion `Device`, or here a bare `Node`. Flash with `scripts/flash.sh m5-repeater|heltec-v4-repeater|m5-room|heltec-v4-room <port>`.
+`firmware/esp32s3/src/bin/server/{m5,heltec_v4,m2}.rs`, one per board, take the role: `rpt-*` binaries run a repeater, `room-*` binaries a room server. They sit on the shared runner (ADR-0009). The radio loop takes a `run::radio::Mesh`: a companion `Device`, or here a bare `Node`. Flash with `scripts/flash.sh m5-repeater|heltec-v4-repeater|m2-repeater|m5-room|heltec-v4-room|m2-room <port>`.
 
 - **Each pass:**
   1. the serial console;
@@ -360,19 +360,19 @@ A SPIFFS holding `/s_contacts` or `/regions2` is a server's (`is_server`). The i
   - the repeater echoes a new line after the command, the room server the `\n` it is sent;
   - a non-empty reply is printed as `  -> {reply}`.
 
-  On the M5 it runs on UART0 (CH340, 115,200 baud), on the Heltec on the chip's own USB. `mc term <port> "line" …` sends lines and prints what comes back.
+  On the M5 it runs on UART0 (CH340, 115,200 baud), on the M2 likewise (CH340K), on the Heltec on the chip's own USB. `mc term <port> "line" …` sends lines and prints what comes back.
 - **Storage:** `mcdata`, the keys of `flashstore.rs` (§5.1). The identity and node settings use the same keys as the companion, so a board that ran the oxymesh companion keeps its identity and radio settings. The companion's contacts stay, unused.
 - **First boot** (no stored identity): the C++ SPIFFS is imported (§5.2), or a new identity is made.
 - **No Bluetooth**, like the C++ repeater.
 
-| | ThinkNode M5 | Heltec V4 |
-|---|---|---|
-| Name at first start (`ADVERT_NAME`) | `Thinknode M5 Repeater`, `Thinknode M5 Room Server` | `Heltec Repeater`, `Heltec Room` |
-| Neighbours (`MAX_NEIGHBOURS`) | 8 | 50 |
-| GPS | yes: `gps` commands, position, clock | no |
-| Clock chip | PCF8563, read at boot, written when the clock is set | none: the clock starts at the firmware's build time (`run::BOOT_EPOCH`) and the pages show `--:--` until `time` or `clock sync` |
-| Front end | none | GC1109 or KCT8103L (`radio.fem.rxgain`, regulatory gain) |
-| Screen | e-paper, §13 of `ui.md` | OLED, §13 of `ui.md` |
+| | ThinkNode M5 | Heltec V4 | ThinkNode M2 (`m2.md`) |
+|---|---|---|---|
+| Name at first start (`ADVERT_NAME`) | `Thinknode M5 Repeater`, `Thinknode M5 Room Server` | `Heltec Repeater`, `Heltec Room` | `Thinknode M2 Repeater`, `Thinknode M2 Room Server` |
+| Neighbours (`MAX_NEIGHBOURS`) | 8 | 50 | 8 |
+| GPS | yes: `gps` commands, position, clock | no | no |
+| Clock chip | PCF8563, read at boot, written when the clock is set | none: the clock starts at the firmware's build time (`run::BOOT_EPOCH`) and the pages show `--:--` until `time` or `clock sync` | none: as the Heltec, without pages |
+| Front end | none | GC1109 or KCT8103L (`radio.fem.rxgain`, regulatory gain) | none |
+| Screen | e-paper, §13 of `ui.md` | OLED, §13 of `ui.md` | none yet (an OLED the firmware does not drive); long press = flood advert |
 
 From a companion, `mc remote <port> <key prefix> <password> status "get role" …` logs in over the air, then requests the status or runs console commands.
 

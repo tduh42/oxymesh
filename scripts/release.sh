@@ -25,8 +25,10 @@ images=(
   "heltec-v4 mc-heltec-v4"
   "m5-repeater rpt-m5"
   "heltec-v4-repeater rpt-heltec-v4"
+  "m2-repeater rpt-m2"
   "m5-room room-m5"
   "heltec-v4-room room-heltec-v4"
+  "m2-room room-m2"
 )
 for i in "${images[@]}"; do
   read -r name bin <<<"$i"
@@ -48,6 +50,8 @@ oxymesh firmware built from \`$commit\` ($date).
 | Heltec V4 | companion | \`oxymesh-heltec-v4.elf\` | \`partitions-heltec-v4.csv\` |
 | Heltec V4 | repeater | \`oxymesh-heltec-v4-repeater.elf\` | \`partitions-heltec-v4.csv\` |
 | Heltec V4 | room server | \`oxymesh-heltec-v4-room.elf\` | \`partitions-heltec-v4.csv\` |
+| ThinkNode M2 | repeater | \`oxymesh-m2-repeater.elf\` | \`partitions.csv\` |
+| ThinkNode M2 | room server | \`oxymesh-m2-room.elf\` | \`partitions.csv\` |
 
 **Flash** with [espflash](https://github.com/esp-rs/espflash) (\`cargo install espflash --locked\`), the file and its partition table in the same folder:
 

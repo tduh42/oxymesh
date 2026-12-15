@@ -45,7 +45,7 @@ crates/
   mc-ui/      no_std  200×200 screens (docs/spec/ui.md) on Ratatui + mousefood, with alloc (ADR-0008); gestures, e-paper refresh policy; 128×64 status pages
   mc-sim/     std     simple simulated radio linking several mc-node instances
   mc-cli/     std     `mc` binary: the device's interface in a terminal (ui), queries and settings over USB or Bluetooth, radio tests against a C++ node (duo, airtest, burst, soak), sniff/inject, spiffs (§7)
-firmware/esp32s3/     SEPARATE workspace (Xtensa `esp` toolchain): drivers, the shared runner (`src/run/`, ADR-0009; crash handling and watchdog in `run/crash.rs`, ADR-0013), one binary per board and role (mc-m5, mc-heltec-v4 companions; rpt-m5, rpt-heltec-v4 repeaters; room-m5, room-heltec-v4 room servers, sharing src/bin/server/); ui-spike and gps-probe only with `--features spikes`
+firmware/esp32s3/     SEPARATE workspace (Xtensa `esp` toolchain): drivers, the shared runner (`src/run/`, ADR-0009; crash handling and watchdog in `run/crash.rs`, ADR-0013), one binary per board and role (mc-m5, mc-heltec-v4 companions; rpt-m5, rpt-heltec-v4, rpt-m2 repeaters; room-m5, room-heltec-v4, room-m2 room servers, sharing src/bin/server/); ui-spike and gps-probe only with `--features spikes`
 fuzz/                 cargo-fuzz targets (separate workspace, nightly)
 config/               regions (radio preset + scope) and regulations (TOML, with sources)
 docs/spec/            specifications — source of truth
@@ -95,7 +95,7 @@ Each milestone is committed once finished and tested. Done: MC0–MC7, plus U0�
 7. **MC7** — new e-paper interface.
 8. **MC8** — 24 h endurance run on the network, and measurements (`docs/measurements.md`).
 
-Server roles (`mc-server`): the repeater (S1) and the room server (S2), on the M5 and the Heltec V4. Main loops sleep until something happens (P1, ADR-0012); repeaters light-sleep with `powersaving on` (P2). A panic or a stuck loop restarts the device, the radio chip is reset when it stops listening (ADR-0013). Later: nRF52 (ThinkNode M1, T-Echo).
+Server roles (`mc-server`): the repeater (S1) and the room server (S2), on the M5 and the Heltec V4, and on the ThinkNode M2 without screen or sleep (`docs/spec/m2.md`). Main loops sleep until something happens (P1, ADR-0012); repeaters light-sleep with `powersaving on` (P2). A panic or a stuck loop restarts the device, the radio chip is reset when it stops listening (ADR-0013). Later: nRF52 (ThinkNode M1, T-Echo).
 
 ## 6. Do not
 
@@ -120,7 +120,7 @@ cargo run --release -p mc-cli -- info $M5          # query a USB companion
 cargo run --release -p mc-cli -- sniff $REF --channel '#test'   # packets heard, decoded
 cargo run --release -p mc-cli -- airtest --ref $REF --dut $M5   # mc-air against a C++ node, zero-hop
 cargo run --release -p mc-cli -- ui                  # the device interface in a terminal, on a simulated device (--compact; --board heltec-v4)
-scripts/flash.sh m5|heltec-v4|m5-repeater|heltec-v4-repeater|m5-room|heltec-v4-room <port>   # build and flash a board and role
+scripts/flash.sh m5|heltec-v4|m5-repeater|heltec-v4-repeater|m2-repeater|m5-room|heltec-v4-room|m2-room <port>   # build and flash a board and role
 cargo run --release -p mc-cli -- term <port> "get role" neighbors    # a server's text console (rpt-*, room-*, or a C++ server)
 cargo run --release -p mc-cli -- remote <port> <key prefix> <password> status "get radio"   # log in to a server over the air from a companion
 cargo run --release -p mc-cli -- ui --png local/ui-png   # every screen of the tour as panel-exact PNG

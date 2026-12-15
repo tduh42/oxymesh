@@ -222,7 +222,7 @@ pub async fn run(role: Role) -> ! {
     .with_sck(p.GPIO16)
     .with_mosi(p.GPIO15)
     .with_miso(p.GPIO7);
-    let tx_dbm = node.apply_regulatory(|t| t);
+    let tx_dbm = node.apply_regulatory(|_| 0);
     let mut radio = Radio::new(
         Sx126x::new(
             spi,
@@ -369,7 +369,7 @@ pub async fn run(role: Role) -> ! {
                     watchdog.resume();
                 }
                 Action::RadioChanged | Action::RestoreRadio => {
-                    let tx = node.apply_regulatory(|t| t);
+                    let tx = node.apply_regulatory(|_| 0);
                     radio.reconfigure(&node.prefs, tx);
                 }
                 Action::TempRadio(params) => {

@@ -30,12 +30,20 @@ name = "rpt-m5"
 path = "./src/bin/rpt-m5.rs"
 
 [[bin]]
+name = "rpt-m2"
+path = "./src/bin/rpt-m2.rs"
+
+[[bin]]
 name = "rpt-heltec-v4"
 path = "./src/bin/rpt-heltec-v4.rs"
 
 [[bin]]
 name = "room-m5"
 path = "./src/bin/room-m5.rs"
+
+[[bin]]
+name = "room-m2"
+path = "./src/bin/room-m2.rs"
 
 [[bin]]
 name = "room-heltec-v4"

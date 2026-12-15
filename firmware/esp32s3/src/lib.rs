@@ -29,3 +29,11 @@ pub mod m5 {
     /// against a voltmeter yet (`docs/spec/m5.md` §3).
     pub const BATTERY_DIVIDER_MILLI: u32 = 2000;
 }
+
+/// ThinkNode M2 (`docs/spec/m2.md`): an SX1262 with DIO2 as the RF switch and no front-end module.
+pub mod m2 {
+    /// Radio TCXO, on DIO3 (`SX126X_DIO3_TCXO_VOLTAGE`).
+    pub const TCXO_MILLIVOLTS: u16 = 3300;
+    /// PA current limit (`SX126X_CURRENT_LIMIT`).
+    pub const OCP_MA: u16 = 140;
+}
